@@ -1,0 +1,17 @@
+#
+# Local Customizations for Campfire Setlist Builder
+#
+
+# Location of Campfire repository.  This is a sane value for DropBox.
+# REPOSITORY := $(HOME)/Dropbox/Apps/Campfire\ Sync
+
+# Prefix for all-song setlists.  Underscores will be converted to
+# spaces where it will be part of a string.  May contain no colons,
+# slashes or anything else that Make or shells find interesting.
+# ALL_PREFIX := 0_
+
+# Same, but for setlists generated from tags.
+# TAG_PREFIX := Tagged_
+
+# Suffix for all generated setlists
+# SETLIST_SUFFIX := _(Auto-Generated)

@@ -4,7 +4,7 @@
 
 # Override any of the following configurables in Makefile.local
 
-# Location of Campfire repository
+# Location of Campfire repository.  This is a sane value for DropBox.
 REPOSITORY := $(HOME)/Dropbox/Apps/Campfire\ Sync
 
 # Prefix for all-song setlists.  Underscores will be converted to
@@ -87,20 +87,20 @@ TAGS := $(shell \
 	)
 
 TAG_SETLISTS := $(TAGS:%=$(TAG_PREFIX)%$(SETLIST_SUFFIX).setlist.json)
+TAG_NAME := tag-name
 TAG_SONGS := tag-songs
 $(TAG_SETLISTS): $(CAMPFIRE)
-	grep -E -l -r -e '{tag:[[:space:]]*$(shell echo "$@" \
-		| sed -e 's/^$(TAG_PREFIX)\(.*\)\.setlist.json$$/\1/' \
-		| tr '_' ' ')}' $(CAMPFIRE_SONGS) \
-		| sed -e 's|^.*/||' \
-		| sort \
+	echo "$@" | sed -e 's/$(TAG_PREFIX)\(.*\)$(SETLIST_SUFFIX)\.setlist.json$$/\1/g' > $(TAG_NAME)
+	sh -c 'grep -E -l -r -e "{tag:[[:space:]]*$$(cat $(TAG_NAME))}" $(CAMPFIRE_SONGS)' \
+		| sed -e 's|.*/||' \
 		> $(TAG_SONGS)
 	./build-setlist "$(shell echo "$@" \
-		| sed -e 's/\.setlist\.json//' \
-		| tr '_' ' ')" < $(TAG_SONGS) > "$@"
-	rm -rf $(TAG_SONGS)
+			| sed -e 's/\.setlist\.json//' \
+			| tr '_' ' ')" \
+			< $(TAG_SONGS) > "$@"
+	rm -rf $(TAG_NAME) $(TAG_SONGS)
 TO_BUILD += $(TAG_SETLISTS)
-TO_CLEAN += $(TAG_SONGS)
+TO_CLEAN += $(TAG_NAME) $(TAG_SONGS)
 
 # Build and Install
 
