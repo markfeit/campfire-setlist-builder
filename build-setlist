@@ -1,0 +1,38 @@
+#!/bin/sh -e
+#
+# Build a setlist from songs listed on the standard input.
+#
+# Arguments:
+#   1 - Setlist title
+
+
+die()
+{
+    echo "$@" 1>&2
+    exit 1
+}
+
+[ $# -eq 1 ] \
+    || die "Usage: $(basename "$0") SETLIST-TITLE"
+TITLE="$1"
+
+cat <<EOF
+{
+    "title": "${TITLE}",
+    "description": "${TITLE}",
+    "date": "$(date +%F)",
+    "songs": [
+EOF
+
+(
+    while read SONG
+    do
+	printf '{ "file": "%s" },\n' "${SONG}"
+    done
+) \
+    | sed -e '$ s/,$//g'
+
+cat <<EOF
+    ]
+}
+EOF
